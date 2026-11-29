@@ -151,6 +151,29 @@ function setupLoadMore(btnId, selector, batchSize) {
   });
 }
 
+/* ─── LOAD-MORE COUNT ─────────────────────────────────────────
+   Fills <span class="extra-count"></span> inside a .load-more-btn
+   with the number of still-hidden items in the same section.
+   Hides the button when nothing is hidden.
+   ═══════════════════════════════════════════════════════════ */
+function updateLoadMoreCount(btn) {
+  const slot = btn.querySelector('.extra-count');
+  if (!slot) return;                       // button text was replaced ("All loaded")
+  const scope  = btn.closest('.section-wrap') || document;
+  const hidden = scope.querySelectorAll('.extra:not(.visible), .extra-block:not(.visible)').length;
+  slot.textContent = hidden;
+  const wrap = btn.closest('.load-more-wrap');
+  if (wrap) wrap.style.display = hidden === 0 ? 'none' : '';
+}
+
+function initLoadMoreCounts() {
+  document.querySelectorAll('.load-more-btn').forEach(btn => {
+    updateLoadMoreCount(btn);
+    // recompute after the page's own load-more handler has run
+    btn.addEventListener('click', () => setTimeout(() => updateLoadMoreCount(btn), 0));
+  });
+}
+
 /* ─── GALLERY LIGHTBOX ────────────────────────────────────── */
 let _gallery = [], _lbIdx = 0;
 
@@ -266,6 +289,7 @@ function launchChessChallenge() {
 document.addEventListener('DOMContentLoaded', () => {
   initScrollAnim();
   initRevealBoxes();
+  initLoadMoreCounts()
   prefillContact();
 
   // Gallery lightbox (if present on page)
